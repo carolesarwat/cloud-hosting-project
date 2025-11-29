@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dog Breeds — Curiosities, Map & Quiz</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --accent:#2c67ff;
+      --accent-2:#06b6d4;
+      --page-bg:#f7f9fc;
+      --card-bg:#ffffff;
+      --muted:#6b7280;
+      --radius:12px;
+      --maxw:1200px;
+      --gap:14px;
+      --text:#111827;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{ box-sizing:border-box }
+    body{
+      margin:0;
+      font-family: Inter, -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg, #fbfdff, var(--page-bg));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:32px 12px;
+    }
+    .container{
+      max-width:var(--maxw);
+      margin:0 auto;
+    }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:20px;
+      flex-wrap: wrap;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:64px;
+      height:64px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;
+      place-items:center;
+      color:white;
+      font-weight:700;
+      box-shadow:0 6px 20px rgba(44,103,255,0.12);
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      color:var(--accent);
+    }
+    header p{ margin:0; color:var(--muted); font-size:13px; }
+
+    /* Quality Filter UI (Navigation Bar) */
+    .qualityFilter{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      background:var(--card-bg);
+      padding:10px 14px;
+      border-radius:var(--radius);
+      box-shadow:0 4px 14px rgba(2,6,23,0.06);
+      border:1px solid rgba(2,6,23,0.03);
+      width:100%;
+    }
+    .qualityFilter label{
+      color:var(--muted);
+      font-size:14px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+    .qualityButton{
+      background:rgba(2,6,23,0.05);
+      color:var(--text);
+      padding:5px 12px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      border:1px solid transparent;
+      transition: all .2s ease;
+      font-weight:500;
+    }
+    .qualityButton:hover{
+      background:rgba(44,103,255,0.1);
+      color:var(--accent);
+    }
+    .qualityButton.active{
+      background:var(--accent);
+      color:white;
+      border-color:var(--accent);
+      font-weight:700;
+    }
+    /* End Quality Filter UI */
+
+    /* layout */
+    main.card{
+      background:var(--card-bg);
+      padding:20px;
+      border-radius:var(--radius);
+      box-shadow:0 8px 30px rgba(15,23,42,0.06);
+    }
+
+    /* grid of breed cards */
+    .breedsGrid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap:var(--gap);
+      margin:8px 0 18px 0;
+    }
+
+    .breedCard{
+      background:linear-gradient(180deg, #fff, #fbfdff);
+      border-radius:12px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:240px;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.04);
+      transition:transform .18s ease, box-shadow .18s ease;
+      border:1px solid rgba(2,6,23,0.03);
+    }
+    .breedCard:hover{
+      transform:translateY(-6px);
+      box-shadow: 0 12px 34px rgba(2,6,23,0.08);
+    }
+    .breedThumb{
+      width:100%;
+      height:150px;
+      object-fit:cover;
+      display:block;
+    }
+    .breedBody{
+      padding:12px;
+      flex:1 1 auto;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .breedTitle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:space-between;
+    }
+    .breedTitle h3{ margin:0; font-size:16px; }
+    .badge{
+      background:rgba(44,103,255,0.08);
+      color:var(--accent);
+      padding:4px 9px;
+      border-radius:999px;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:13px;
+    }
+    .breedBody p{ margin:0; font-size:14px; color:#111827; }
+
+    /* fun facts & map section */
+    .sideGrid{
+      display:grid;
+      grid-template-columns: 1fr 450px;
+      gap:18px;
+      margin-top:20px;
+    }
+    @media (max-width:1000px){
+      .sideGrid{ grid-template-columns: 1fr; }
+    }
+    .funFacts{
+      padding:20px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(6,182,212,0.08), rgba(44,103,255,0.04));
+      border:1px solid rgba(6,182,212,0.1);
+      box-shadow: 0 6px 20px rgba(6,182,212,0.08);
+    }
+    .factGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    .fact{
+      background:var(--card-bg);
+      padding:12px;
+      border-radius:10px;
+      box-shadow:0 4px 12px rgba(2,6,23,0.03);
+      font-size:14px;
+      display:flex;
+      gap:8px;
+      align-items:flex-start;
+      border-left:4px solid var(--accent);
+    }
+    .fact strong{ display:block; font-size:15px; color:var(--text); margin-bottom:4px; font-weight:700; }
+    .factIcon{ color:var(--accent-2); font-size:20px; line-height:1; }
+
+    /* map card with markers */
+    .mapCard{
+      position:relative;
+      border-radius:12px;
+      overflow:hidden;
+      background:var(--card-bg);
+      padding:12px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.04);
+      border:1px solid rgba(2,6,23,0.03);
+    }
+    .mapImg{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      border-radius:8px;
+      display:block;
+      filter: saturate(0.9);
+      position:relative;
+    }
+    .marker{
+      position:absolute;
+      transform:translate(-50%,-50%);
+      background:rgba(255,255,255,0.95);
+      border-radius:999px;
+      padding:6px 8px;
+      font-size:12px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.06);
+      cursor:pointer;
+      border:1px solid rgba(2,6,23,0.06);
+      white-space:nowrap;
+    }
+    .tooltip{
+      position:absolute;
+      background:var(--card-bg);
+      padding:8px 10px;
+      border-radius:8px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.08);
+      border:1px solid rgba(2,6,23,0.04);
+      display:none;
+      z-index:50;
+      font-size:13px;
+      max-width:200px;
+    }
+
+    /* Quiz Start Card (Replaces inline quiz) */
+    .quizStartCard{
+      margin-top:22px;
+      padding:30px;
+      border-radius:12px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:white;
+      text-align:center;
+      box-shadow:0 10px 40px rgba(44,103,255,0.2);
+      cursor:pointer;
+      transition:transform .2s ease;
+    }
+    .quizStartCard:hover{
+        transform:translateY(-5px);
+    }
+    .quizStartCard h3{ margin:0 0 8px 0; font-size:24px; }
+    .quizStartCard p{ margin:0 0 16px 0; opacity:0.9; }
+    .quizStartCard button{
+        background:white;
+        color:var(--accent);
+        font-size:16px;
+        font-weight:700;
+        padding:12px 24px;
+        border-radius:10px;
+        border:0;
+        cursor:pointer;
+    }
+
+    /* Modal Styles (Simulates new page) */
+    .modalOverlay{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.6);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:100;
+    }
+    .modalContent{
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      width:90%;
+      max-width:700px;
+      padding:30px;
+      box-shadow:0 10px 50px rgba(0,0,0,0.25);
+      position:relative;
+      max-height:90vh;
+      overflow-y:auto;
+    }
+    .modalClose{
+      position:absolute;
+      top:15px;
+      right:15px;
+      font-size:24px;
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted);
+    }
+
+    /* Quiz styles within modal */
+    .quizQ{ font-weight:700; margin-bottom:12px; font-size:18px; }
+    .answers{ display:grid; gap:10px; }
+    .answerBtn{
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(2,6,23,0.05);
+      background:linear-gradient(180deg, #fff, #f8fbff);
+      cursor:pointer;
+      text-align:left;
+      font-size:15px;
+      width:100%;
+      transition: all .2s ease;
+    }
+    .answerBtn:hover{ transform:translateY(-2px); box-shadow:0 8px 16px rgba(2,6,23,0.05); }
+    .quizFooter{ display:flex; justify-content:space-between; margin-top:20px; align-items:center; gap:10px; }
+    .smallMuted{ color:var(--muted); font-size:13px; }
+    .btnPrimary{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white;
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .resultCard{
+      margin-top:20px;
+      padding:16px;
+      border-radius:12px;
+      background:linear-gradient(180deg,#fff,#f8fbff);
+      border:1px solid rgba(2,6,23,0.03);
+      display:flex;
+      gap:16px;
+      align-items:center;
+    }
+
+/* ... and the rest of your styles ... */
+    .resultCard img{ width:150px; height:120px; object-fit:cover; border-radius:8px; }
+
+    footer{ text-align:center; margin-top:28px; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">Dogo</div>
+        <div>
+          <h1>Dog Breeds</h1>
+          <p>Profiles, origin map & a personality quiz — find your dog match.</p>
+        </div>
+      </div>
+
+    <div class="qualityFilter" id="mainFilterContainer" style="width: auto; margin-left: auto; box-shadow: none; border: none; background: transparent; padding: 0; display: flex; gap: 10px; position: relative; z-index: 10;">
+    <div data-list="Common" class="qualityButton active">Common Breeds</div>
+    <div data-list="Uncommon" class="qualityButton">Uncommon Breeds</div>
+    <div data-list="Shelters" class="qualityButton">Shelters</div>
+</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <div class="qualityFilter" id="priceFilterContainer">
+          <label>Max Price:</label>
+        </div>
+        <div class="qualityFilter" id="qualityFilterContainer">
+          <label>Filter by Quality:</label>
+        </div>
+      </div>
+
+    </header>
+
+    <main class="card">
+    <section>
+        <div id="breedListContainer">
+            <h2 style="margin:0 0 8px 0"><span id="breedsTitle">Featured Uncommon Breeds</span></h2>
+            <p class="smallMuted" id="breedInstructionHint" style="margin:0 0 12px 0">Click any breed to learn more or use the buttons above to filter by quality/price.</p>
+            <div class="breedsGrid" id="breedsGrid">
+                </div>
+        </div>
+
+        <div id="sheltersContent" class="listContainer" style="display:none; max-width:800px; margin:0; padding:20px; text-align:left;">
+            
+            <div class="adoption-pitch" style="
+                margin-bottom: 30px; 
+                padding: 20px; 
+                border-radius: var(--radius); 
+                background-color: #e5f0ff; /* Lighter background */
+                border-left: 5px solid var(--accent); /* Prominent left accent border */">
+                
+                <h2 style="color:var(--accent); font-size: 1.75rem; margin-bottom: 10px;">Adopting could save a life-so why buy when so many animals need homes?</h2>
+                
+                <p style="margin: 0; line-height: 1.6; font-size: 16px; font-weight: 700; color: var(--text);">
+                    Every year, millions of wonderful dogs end up in shelters, often through no fault of their own. 
+                    Adopting saves a life, provides a loving companion, and often means you get an adult dog whose personality is already well-defined. 
+                    Purebred dogs, including all the breeds listed here, can frequently be found through breed-specific rescues!
+                </p>
+                
+            </div>
+            
+            <h3 style="margin: 0 0 20px 0; color: var(--accent);">🏡 🌍 Global Dog Adoption Hub: Shelters & Resources</h3>
+
+            <h4 style="margin: 30px 0 10px 0; color: #111827;">1. National & Global Search Engines 🌐</h4>
+            <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--muted);">
+                These large platforms consolidate listings from thousands of shelters worldwide, offering the quickest starting point.
+            </p>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">🇺🇸🇨🇦 North American Aggregators</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    The essential search engines for the United States and Canada.
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Petfinder:</strong> <a href="https://www.petfinder.com" target="_blank" style="color:var(--accent);">Search Petfinder (US & Canada)</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Adopt-a-Pet:</strong> <a href="https://www.adoptapet.com" target="_blank" style="color:var(--accent);">Search Adopt-a-Pet (US Focus)</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Humane Canada:</strong> <a href="https://www.humanecanada.ca/" target="_blank" style="color:var(--accent);">Humane Canada - Local Shelter Finder</a>
+                </p>
+            </div>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">🇪🇺🇬🇧 European & UK Listings</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    Key resources for finding animals across the UK and continental Europe.
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Dogs Trust (UK):</strong> <a href="https://www.dogstrust.org.uk/rehoming" target="_blank" style="color:var(--accent);">Dogs Trust Rehoming</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">RSPCA (UK):</strong> <a href="https://www.rspca.org.uk/findapet" target="_blank" style="color:var(--accent);">RSPCA Find a Pet</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Tierheim/Tierschutz (Germany/DACH):</strong> <a href="https://www.tierschutzbund.de/fileadmin/user_upload/Tierschutzvereine/Mitglieder_Karte_Start.html" target="_blank" style="color:var(--accent);">German Animal Welfare League Map</a>
+                </p>
+            </div>
+
+            <h4 style="margin: 30px 0 10px 0; color: #111827;">2. Specialized & Regional Rescues 🦴</h4>
+            <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--muted);">
+                For specific breeds or searching in Australia/New Zealand, these networks are highly effective.
+            </p>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">Breed-Specific Networks</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    These groups specialize in certain purebreds, including care for less common breeds.
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">AKC Rescue Network (US):</strong> <a href="https://www.akc.org/about/awards-and-grants/akc-rescue-network/" target="_blank" style="color:var(--accent);">Find AKC Affiliated Breed Rescues</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">PetRescue by Socio (Global Directory):</strong> <a href="https://www.rescueme.org/" target="_blank" style="color:var(--accent);">International Rescue Directory (Search by Breed)</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Tip:</strong> Search Google for your preferred breed + "Rescue" + your city.
+                </p>
+            </div>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">Australia, New Zealand & Asia</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    Dedicated resources for the Australasian and Asian regions.
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">PetRescue (Australia):</strong> <a href="https://www.petrescue.com.au/" target="_blank" style="color:var(--accent);">Australia's Largest Rescue Directory</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">SPCA (New Zealand):</strong> <a href="https://www.spca.nz/adopt/animal/dog" target="_blank" style="color:var(--accent);">SPCA NZ Dog Adoption</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Animal Asia:</strong> <a href="https://www.animalsasia.org/" target="_blank" style="color:var(--accent);">Animal Welfare in Asia (Focus on Rescue)</a>
+                </p>
+            </div>
+
+            <h4 style="margin: 30px 0 10px 0; color: #111827;">3. Leading Welfare Organizations & Guidance 🤝</h4>
+            <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--muted);">
+                These non-profits offer extensive adoption networks, educational resources, and promote responsible pet ownership.
+            </p>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">US National Leaders</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    <strong style="display:block; margin-top: 8px;">ASPCA Adoption Search:</strong> <a href="https://www.aspca.org/adopt-pet/adoptable-dogs-your-local-shelter" target="_blank" style="color:var(--accent);">ASPCA Local Adoption Tool</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">Best Friends Animal Society:</strong> <a href="https://bestfriends.org/adopt" target="_blank" style="color:var(--accent);">Visit Best Friends (No-Kill Network)</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">The Humane Society of the US (HSUS):</strong> <a href="https://www.humanesociety.org/resources/find-pet-adoption" target="_blank" style="color:var(--accent);">Adoption Advice and Resources</a>
+                </p>
+            </div>
+
+            <div class="shelter-info" style="margin-bottom: 20px; padding: 15px; border-radius: var(--radius); background-color: #f0f4ff;">
+                <h4 style="margin: 0; color: #1e40af;">Global Guidance & Support</h4>
+                <p style="margin: 5px 0 0 0; font-size: 0.95rem;">
+                    <strong style="display:block; margin-top: 8px;">World Animal Protection:</strong> <a href="https://www.worldanimalprotection.org/" target="_blank" style="color:var(--accent);">Global Animal Welfare Organization</a>
+                    <br>
+                    <strong style="display:block; margin-top: 8px;">The Shelter Pet Project:</strong> <a href="https://www.theshelterpetproject.org" target="_blank" style="color:var(--accent);">Adoption Preparation Resources & FAQ</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="sideGrid" id="sideGridContainer">
+        <div class="funFacts">
+          <h3 style="margin:0 0 6px 0; color:var(--accent)">🐾 Fascinating Rare Dog Facts</h3>
+          <p class="smallMuted" style="margin:0">Did you know? Unique traits from centuries of selective breeding.</p>
+          <div class="factGrid" id="factGrid">
+            </div>
+        </div>
+
+        <aside class="mapCard" aria-label="Map of origins">
+          <h3 style="margin:0 0 8px 0">Where They Come From</h3>
+          <div style="position:relative;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/2560px-World_map_-_low_resolution.svg.png"
+                 alt="World map" class="mapImg" id="worldMap">
+            <div class="marker" data-breed="Azawakh" style="left:19%; top:45%;">Azawakh</div>
+            <div class="marker" data-breed="Thai Ridgeback" style="left:86%; top:52%;">Thai Ridgeback</div>
+            <div class="marker" data-breed="Mudi" style="left:53%; top:43%;">Mudi</div>
+            <div class="marker" data-breed="Xoloitzcuintli" style="left:24%; top:56%;">Xoloitzcuintli</div>
+            <div class="marker" data-breed="Otterhound" style="left:48%; top:39%;">Otterhound</div>
+            <div class="marker" data-breed="Cesky Terrier" style="left:50%; top:39%;">Cesky Terrier</div>
+            <div class="marker" data-breed="Biewer Terrier" style="left:48%; top:41%;">Biewer Terrier</div>
+            <div class="marker" data-breed="Kai Ken" style="left:85%; top:40%;">Kai Ken</div>
+            <div class="marker" data-breed="Canaan Dog" style="left:54%; top:45%;">Canaan Dog</div>
+            <div class="marker" data-breed="Peruvian Hairless" style="left:21%; top:55%;">Peruvian Hairless</div>
+            <div class="marker" data-breed="Lagotto Romagnolo" style="left:49%; top:43%;">Lagotto Romagnolo</div>
+            <div class="marker" data-breed="Bergamasco Shepherd" style="left:50%; top:42%;">Bergamasco Shepherd</div>
+            <div class="marker" data-breed="Stabyhoun" style="left:47%; top:40%;">Stabyhoun</div>
+            <div class="marker" data-breed="Skye Terrier" style="left:47%; top:38%;">Skye Terrier</div>
+            <div class="marker" data-breed="Estrela Mountain" style="left:46%; top:42%;">Estrela Mountain</div>
+            <div class="marker" data-breed="Dandie Dinmont Terrier" style="left:47%; top:37%;">Dandie Dinmont Terrier</div>
+            <div class="marker" data-breed="American English Coonhound" style="left:28%; top:43%;">American English Coonhound</div>
+            <div class="marker" data-breed="Grand Basset Griffon Vendéen" style="left:48%; top:40%;">Grand Basset Griffon Vendéen</div>
+            <div class="marker" data-breed="Sloughi" style="left:45%; top:45%;">Sloughi</div>
+            <div class="marker" data-breed="Polish Lowland Sheepdog" style="left:52%; top:40%;">Polish Lowland Sheepdog</div>
+            <div class="marker" data-breed="Ibizan Hound" style="left:45%; top:45%;">Ibizan Hound</div>
+            <div class="marker" data-breed="Cirneco dell’Etna" style="left:51%; top:45%;">Cirneco dell’Etna</div>
+            <div class="marker" data-breed="Harrier" style="left:48%; top:39%;">Harrier</div>
+            <div class="marker" data-breed="Finnish Spitz" style="left:50%; top:37%;">Finnish Spitz</div>
+
+
+       <div id="mapSectionWrapper">
+          <div class="tooltip" id="mapTooltip"></div>
+              </div>
+
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btnPrimary" id="toggleMarkers">Show/Hide Markers</button>
+              </div>
+            </aside>
+          </div>
+    
+</div>     
+
+      <section class="quizStartCard" id="quizStartCard">
+        <h3>Which dog fits your personality?</h3>
+        <p>Take the quiz to find your perfect match among these rare breeds.</p>
+        <button id="startQuizBtn">Start Quiz (6 Questions)</button>
+      </section>
+
+    </main>
+
+    <footer>
+      <small>Made by Carole — Uncommon Dog Breeds project</small>
+    </footer>
+  </div>
+
+  <div class="modalOverlay" id="quizModal">
+      <div class="modalContent">
+          <button class="modalClose" id="closeModalBtn">✕</button>
+          <h2 style="margin:0 0 10px 0; color:var(--accent);">Personality Match Quiz</h2>
+          <p class="smallMuted" id="quizProgress">Question <span id="qNum">1</span> of <span id="qTotal">6</span></p>
+
+          <div id="quizInner">
+            </div>
+
+          <div class="quizFooter">
+            <div class="smallMuted" id="quizNote">Answer honestly — there are no wrong choices.</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btnPrimary" id="prevBtn" style="background:#e6eafc;color:var(--accent);border:0;display:none">Previous</button>
+              <button class="btnPrimary" id="nextBtn">Next</button>
+            </div>
+          </div>
+
+          <div id="quizResultArea"></div>
+      </div>
+  </div>
+
+
+  <script>
+    /**********************
+     * Data (breeds & facts)
+     **********************/
+    const UNCOMMON_BREEDS = [
+      {
+        id: 'Azawakh',
+        country: 'West Africa',
+        qualities: ['Loyal', 'Fast', 'Agile', 'Reserved', 'Elegant', 'Speed', 'Endurance'],
+        price: 4, // Very High Cost
+        img: 'https://worlddogfinder.com/imager/1300x740/upload/azawakh_puppy_tzzeqvkgss.jpg',
+        short: 'Slim, elegant sighthound from the Sahel — fast and loyal.',
+        details: 'The Azawakh is an elegant, tall sighthound bred in the Sahel region. Agile, fast and loyal; they form complex social groups and have strong memories. Its bone structure shows clearly through the skin and musculature.'
+      },
+      {
+        id: 'Thai Ridgeback',
+        country: 'Thailand',
+        qualities: ['Loyal', 'Unique Coat', 'Hunter', 'Reserved', 'Robust'],
+        price: 4, // Very High Cost
+        img: 'https://cdn.wamiz.fr/cdn-cgi/image/format=auto,quality=80,width=1200,height=675,fit=cover/animal/breed/dog/adult/66fc159a98a8f853355546.jpg',
+        short: 'Muscular primitive breed with a distinctive ridge of hair.',
+        details: 'Known for the ridge of hair that runs along the spine. Strong, alert and intelligent. A hearty, healthy breed with few inherent health issues.'
+      },
+      {
+        id: 'Mudi',
+        country: 'Hungary',
+        qualities: ['Agile', 'Hunter', 'Social', 'Intelligent', 'Lively'],
+        price: 3, // High Cost
+        img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6pgLiLmw529xAKMVkAGlGMpIUTQFKBQiBJw&s',
+        short: 'Agile herding breed with high energy — great for dog sports.',
+        details: 'Mudis excel in agility and herding; they need daily exercise and mental work. They love to play and will excel in all kinds of dog sports.'
+      },
+      {
+        id: 'Xoloitzcuintli',
+        country: 'Mexico',
+        qualities: ['Calm', 'Unique Coat', 'Ancient', 'Family-Friendly', 'Reserved'],
+        price: 4, // Very High Cost
+        img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVmb5Tp7blOjMnmlAvHsLNixMj7Cx9cVUCnw&s',
+        short: 'Ancient hairless breed, sacred in pre-Columbian Mexico.',
+        details: 'Xolos are calm, connected animals that adapt well to indoor life and families. Shaped by natural selection, they are generally healthy and unsuited to living outdoors in colder climates.'
+      },
+      {
+        id: 'Otterhound',
+        country: 'England',
+        qualities: ['Social', 'Hunter', 'Unique Coat', 'Water-Lover', 'Family-Friendly'],
+        price: 3, // High Cost
+        img: 'https://www.dailypaws.com/thmb/S-Nz5BbFV5EHocUhB9wB7td6Ebs=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/otterhound-821283152-2000-f2152e9663f2461786d209dd21d24f53.jpg',
+        short: 'Large, rough-coated scent hound — rare and friendly.',
+        details: 'Otterhounds are sociable and were historically used for water-based hunting. It is considered to be the most endangered native breed in Britain.'
+      },
+      {
+        id: 'Cesky Terrier',
+        country: 'Czechoslovakia',
+        qualities: ['Calm', 'Hunter', 'Family-Friendly', 'Reserved'],
+        price: 3, // High Cost
+        img: 'https://upload.wikimedia.org/wikipedia/commons/9/9a/Terier_czeski_suka_2009_pl2.jpg',
+        short: 'Calm, well-muscled, short-legged hunting terrier.',
+        details: 'The breed standard calls for a calm dog, and aggression is a disqualifying fault. Cesky Terriers are reputed to be less active and quieter than other terriers.'
+      },
+      {
+        id: 'Biewer Terrier',
+        country: 'Germany',
+        qualities: ['Social', 'Unique Coat', 'Family-Friendly', 'Lively'],
+        price: 3, // High Cost
+        img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmjGEM5iKbL2qxihJD1ZFSoys4XeT-02q5Ri-6jOiEMhp2qYcY3OXjJICVsiZ9Jp4tGUJGu-aZxDxKa2O0hApGIl6d-fbrpVaR2GX6ycA&s=10',
+        short: 'Social, playful terrier with a fine, straight, silky coat.',
+        details: 'These dogs form strong bonds with their owners and display a friendly demeanor towards strangers. Their playful and energetic disposition makes them suitable for a variety of activities.'
+      },
+      {
+        id: 'Kai Ken',
+        country: 'Japan',
+        qualities: ['Intelligent', 'Hunter', 'Loyal', 'Water-Lover', 'Agile'],
+        price: 4, // Very High Cost
+        img: 'https://25.media.tumblr.com/tumblr_mctqzx6NDL1rvpw36o1_500.jpg',
+        short: 'Intelligent, agile Japanese hunter with a wedge-shaped head.',
+        details: 'Kai Ken are natural hunters, reserved with strangers but loyal to their families. They are often good with children and many love to swim and climb trees.'
+      },
+      {
+        id: 'Canaan Dog',
+        country: 'Israel',
+        qualities: ['Alert', 'Agile', 'Guard', 'Reserved', 'Intelligent', 'Protective'],
+        price: 3, // High Cost
+        img: 'https://i.pinimg.com/474x/d1/52/80/d15280467534b0cb006a5403540be41a.jpg',
+        short: 'Alert, agile breed capable of excelling in various dog sports.',
+        details: 'A medium-sized square built dog with a wedge-shaped head. Canaan dogs can compete in dog agility trials, obedience, showmanship, flyball, tracking, and herding events.'
+      },
+      {
+        id: 'Peruvian Hairless',
+        country: 'Peru',
+        qualities: ['Unique Coat', 'Calm', 'Ancient', 'Elegant'],
+        price: 3, // High Cost
+        img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/PeruvianDog.jpg/2560px-PeruvianDog.jpg',
+        short: 'A hairless breed found in three sizes, originating from Peru.',
+        details: 'The most important aspect of its appearance is its hairlessness. These dogs are often used in research for testing of various conditions such as dermatitis and other immune-related conditions.'
+      },
+      {
+        id: 'Grand Basset Griffon Vendéen',
+        country: 'France',
+        qualities: ['Social', 'Hunter', 'Family-Friendly', 'Lively'],
+        price: 3, // High Cost
+        img: 'https://www.dogpackapp.com/blog/wp-content/uploads/2025/01/grand-basset-griffon-vendeen-dog-breed-full-body.webp',
+        short: 'Long-backed, short-legged hunting hound with a happy personality.',
+        details: 'They have a happy and confident personality, which can sometimes manifest itself as disobedience. They can make great companions with obedience training and patience.'
+      },
+      {
+        id: 'Skye Terrier',
+        country: 'Scotland',
+        qualities: ['Loyal', 'Unique Coat', 'Guard', 'Reserved', 'Protective'],
+        price: 4, // Very High Cost
+        img: 'https://moderndogmagazine.com/wp-content/uploads/2021/08/bigstock-321395623_Evgeniya-Shikhaleeva.jpg',
+        short: 'Long, low, double-coated terrier with "heart of a lion" courage.',
+        details: 'Characterized by its courage and unwavering devotion to its owner. They are exceptionally loyal, often described as a "one-man dog," forming a deep bond with their primary family member.'
+      },
+      {
+        id: 'Estrela Mountain',
+        country: 'Portugal',
+        qualities: ['Guard', 'Loyal', 'Calm', 'Protective', 'Companionable'],
+        price: 3, // High Cost
+        img: 'https://www.akc.org/wp-content/uploads/2017/11/Beau.jpg',
+        short: 'Large, athletic dog, a formidable guard dog and excellent watchdog.',
+        details: 'It is calm but fearless and will not hesitate to react to danger. It is intelligent, loyal, and affectionate to those it knows but wary of strangers. Instinctively protective of children.'
+      },
+      {
+        id: 'Dandie Dinmont Terrier',
+        country: 'Scotland',
+        qualities: ['Social', 'Unique Coat', 'Family-Friendly', 'Lively'],
+        price: 3, // High Cost
+        img: 'https://www.akc.org/wp-content/uploads/2017/11/Dandie-Dinmont-Terrier-slide-6.jpg',
+        short: 'Small, tough, friendly terrier named after a novel character.',
+        details: 'They have short legs and an elongated body. They are friendly but tough, and are suitable for interaction with older children. Named after a fictional character in Sir Walter Scott\'s novel, Guy Mannering.'
+      },
+      {
+        id: 'American English Coonhound',
+        country: 'United States',
+        qualities: ['Hunter', 'Loyal', 'Agile', 'Vocal'],
+        price: 2, // Moderate Cost
+        img: 'https://consumer-cms.petfinder.com/sites/default/files/images/content/English%20Redtick%20Coonhound%203.jpg',
+        short: 'Scent hound with a high prey drive, used for raccoon hunting.',
+        details: 'The breed is of medium size, with coats coming in redtick, bluetick, and tricolor tick patterns. They are generally good with children and tend to be very loyal dogs that are eager to please their owners.'
+      },
+      {
+        id: 'Lagotto Romagnolo',
+        country: 'Italy',
+        qualities: ['Hunter', 'Unique Coat', 'Intelligent', 'Water-Lover', 'Agile'],
+        price: 4, // Very High Cost
+        img: 'https://upload.wikimedia.org/wikipedia/commons/f/fb/Paolo_Antonio_Barbieri_Guercino_e_la_sorella.jpg',
+        short: 'A powerfully built, rustic dog historically used for truffle hunting.',
+        details: 'Formerly a water retriever, it is now more often used to hunt for truffles due to wetland drainage. The coat is thick, wool-like, and tightly curled into ringlets.'
+      },
+      {
+        id: 'Stabyhoun',
+        country: 'The Netherlands',
+        qualities: ['Hunter', 'Social', 'Family-Friendly', 'Water-Lover', 'Loyal'],
+        price: 3, // High Cost
+        img: 'https://dogacademy.org/blog/wp-content/uploads/2023/12/stabyhoun-standing-outside-in-grass.jpg',
+        short: 'A versatile, soft-mouthed retriever and pointer.',
+        details: 'It works very well in water and is easily controlled over greater distances. Used in almost all types of dog trials and activities, including agility, hunting, and endurance.'
+      },
+      {
+        id: 'Sloughi',
+        country: 'North Africa',
+        qualities: ['Elegant', 'Speed', 'Endurance', 'Reserved', 'Robust'],
+        price: 4, // Very High Cost
+        img: 'https://cdn.shopify.com/s/files/1/0030/7435/9366/files/sloughi_running_in_the_field.jpg?v=1746815764',
+        short: 'A deep chest, flat ribs, and a significant tuck-up at the belly ',
+        details: 'They are intelligent dogs that respond best to gentle, positive reinforcement training methods. Harsh corrections or loud environments can cause them stress or anxiety.'
+      },
+      {
+        id: 'Bergamasco Shepherd',
+        country: 'Italy',
+        qualities: ["Intelligent", "Protective", "Independent", "Companionable", "Unique Coat", "Guard"],
+        price: 3, // High Cost
+        img: "https://www.dogpackapp.com/blog/wp-content/uploads/2024/10/bergamasco-sheepdog-field.webp",
+        short: "Known for its unique coat that forms felt-like mats (flocks) for protection against the elements.",
+        details: "They possess an independent streak and a strong work ethic. They require a one-time 'ripping' process to form the coat flocks, after which the coat is surprisingly low-maintenance and barely sheds."
+      },
+      {
+        id: 'Polish Lowland Sheepdog',
+        country: 'Poland',
+        qualities: ["Lively", "Confident", "Alert", "Clever", "Intelligent", "Unique Coat"],
+        price: 2, // Moderate Cost
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW1n6QbqicVKaN05oYceV2-OTt2z044dblsJNsWpn4of4Lqw8QuDiZU5gu3ibyxBSN0EY&usqp=CAU",
+        short: "A medium-sized, shaggy herding dog (known as the PON) that is slightly longer than it is tall.",
+        details: "Highly intelligent and self-confident, they can be stubborn due to their independent nature. They require regular, vigorous exercise and frequent grooming to prevent their dense double coat from matting."
+      },
+      {
+        id: 'Ibizan Hound',
+        country: 'Spain (Balearic Islands)',
+        qualities: ["Agile", "Elegant", "Affectionate", "Keen Hunter", "Speed", "Hunter"],
+        price: 3, // High Cost
+        img: "https://www.thekennelclub.org.uk/media/1377/ibizan-hound-headshot.jpg?rmode=pad&width=1000&v=1d5750c9f9e32a0",
+        short: "A graceful, slender sighthound with large, erect ears and a long, lean build designed for speed.",
+        details: "Referred to as 'Beezers,' they are known for their ability to jump great heights and their friendly, even-tempered nature with family. They are very sensitive and respond best to positive reinforcement training."
+      },
+      {
+        id: 'Cirneco dell’Etna',
+        country: 'Italy (Sicily)',
+        qualities: ["Athletic", "Independent", "Sweet-Tempered", "Active", "Agile", "Hunter"],
+        price: 3, // High Cost
+        img: "https://s3.amazonaws.com/cdn-origin-etr.akc.org/wp-content/uploads/2016/11/08135627/Cirneco-dellEtna-stacked-in-a-field-outdoors.jpg",
+        short: "A small, ancient sighthound from the slopes of Mount Etna, known for its elegant, sleek body and large, pointed ears.",
+        details: "Historically a rabbit hunter, this breed is gentle and affectionate but retains a high prey drive, requiring leashes or a securely fenced area outdoors. They are considered easier to train than many other sighthounds."
+      },
+      {
+        id: 'Harrier',
+        country: 'United Kingdom (England)',
+        qualities: ["Energetic", "Sociable", "Friendly", "Endurance", "Hunter", "Social"],
+        price: 2, // Moderate Cost
+        img: "https://www.dogpackapp.com/blog/wp-content/uploads/2024/12/harrier-dog-standing-green-grass.webp",
+        short: "A medium-sized scent hound that resembles a larger Beagle, bred to hunt hares in packs.",
+        details: "The Harrier is an outgoing, cheerful, and very energetic dog that thrives on activity. They are generally good with other dogs due to their pack heritage but may have a high prey drive for small non-canine pets."
+      },
+      {
+        id: 'Finnish Spitz',
+        country: 'Finland',
+        qualities: ["Lively", "Vocal", "Watchful", "Friendly", "Hunter", "Alert"],
+        price: 2, // Moderate Cost
+        img: 'https://www.thesprucepets.com/thmb/jK1M67jR7cTt9Yo9ofGv2YNS3dQ=/4000x0/filters:no_upscale():strip_icc()/the-spruce-pets-finnish-spitz-header-2025-b07269489a5e475ab394d67ed8cedfe4.jpg',
+        short: 'A lively, fox-like dog known for its beautiful red-gold coat and unique, yodeling bark.',
+        details: 'Bred primarily as a hunting dog that points game by barking. They are alert and friendly but can be quite vocal, which requires consideration in apartment settings.'
+      },
+    ];
+
+    const COMMON_BREEDS = [
+      { id: "Pembroke Welsh Corgi", country: "Wales", qualities: ["Daring", "Intelligent", "Herding", "Sturdy", "Vocal", "Loyal"], price: 2, img: "https://www.akc.org/wp-content/uploads/2017/11/Pembroke-Welsh-Corgi-standing-outdoors-in-the-fall-400x267.jpg", short: "A low-set, powerful herding dog with a fox-like head and no tail (or a very short one).", details: "Pembroke Welsh Corgis are active and intelligent dogs that love having a job to do. They can be prone to weight gain and need moderate exercise. Their herding instincts may lead them to nip at heels." },
+      { id: "Bulldog", country: "England", qualities: ["Calm", "Companionable", "Low-Energy", "Unique Coat", "Family-Friendly"], price: 2, img: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Bulldog_inglese.jpg", short: 'A medium-sized, low-slung dog with a massive, short-faced head, wide shoulders, and wrinkled skin.', details: 'Despite their grumpy appearance, Bulldogs are calm, sweet, and docile. They are relatively low-energy and do well in apartments. They need consistent cleaning of their facial wrinkles to prevent skin issues.' },
+      { id: "Poodle (Standard)", country: "Germany/France", qualities: ["Intelligent", "Unique Coat", "Agile", "Loyal", "Social"], price: 2, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcZ3XDQvJdm7UMcv7LnRWGB5RNo3Lqx7UR4hypWgPVisvrIovRVTtuP01Fg0efqvQcmulifygW9hau9GgYfO3SSM_r44UImkgFaghg0A&s=10", short: "One of the most intelligent breeds, known for its unique, hypoallergenic coat.", details: "Poodles are highly trainable and excel in various dog sports. Their dense, curly coat requires professional grooming." },
+      { id: "West Highland White Terrier", country: "Scotland", qualities: ["Lively", "Confident", "Alert", "Clever", "Feisty"], price: 2, img: "https://pet-health-content-media.chewy.com/wp-content/uploads/2024/09/11164408/202106WestHighlandWhiteTerrier-FeaturedImage.jpg", short: "A small, sturdy terrier with a bright, alert expression, often called a 'Westie.'", details: "Westies are bold and self-reliant. They are generally friendly but retain the terrier drive for digging and chasing. Their hard, white coat requires regular plucking/stripping or clipping." },
+      { id: "Shih Tzu", country: "Tibet/China", qualities: ["Affectionate", "Outgoing", "Lively", "Companionable", "Toy Dog", "Family-Friendly"], price: 2, img: "https://pet-health-content-media.chewy.com/wp-content/uploads/2024/09/11171635/202105GettyImages-1467947700-scaled-1.jpg", short: "A small, sturdy dog with a long, luxurious double coat and an unmistakable 'chrysanthemum' face.", details: "Shih Tzus were bred to be companions for Chinese royalty. They are friendly house dogs but require daily, extensive grooming or regular professional clipping to maintain their coat." },
+      { id: "Miniature Schnauzer", country: "Germany", qualities: ["Spirited", "Alert", "Wiry", "Extremely Loyal", "Watchdog", "Intelligent"], price: 2, img: "https://www.houndsy.com/cdn/shop/articles/understanding_miniature_schnauzer_health_problems__a_comprehensive_guide_for_pet_owners.jpg?v=1749468889", short: "A robust, small dog known for its distinctive bushy eyebrows and mustache.", details: "Miniature Schnauzers are a popular, hardy breed. They are alert watchdogs and generally good with children and other pets. They need moderate exercise and professional grooming/stripping to maintain their coat texture." },
+      { id: "Pug", country: "China", qualities: ["Charming", "Mischievous", "Sociable", "Calm", "Companionable"], price: 1, img: "https://a-us.storyblok.com/f/1016262/1104x676/3233341a1e/pug.webp", short: "A small, square-proportioned dog with a smooth coat, deeply wrinkled face, and tightly curled tail.", details: "Pugs are charming, docile, and adaptable to city life due to their low exercise needs. They are sensitive to heat and require careful management of their breathing and weight." },
+      { id: "Border Terrier", country: "UK", qualities: ["Agile", "Lively", "Alert", "Hardy", "Hunter"], price: 2, img: "https://huntaway.pet/cdn/shop/articles/Untitled_design_6_1eafe2aa-3aec-42ee-a517-3771586941c0.png?v=1753128808&width=1500", short: "A small, racy-looking terrier with a distinctive otter-shaped head and an alert expression, known for its distinctive head shape.", details: "Border Terriers are hardy, relatively easy-going terriers. They are adaptable to apartment living if well-exercised, but they retain a strong drive to chase and dig. They need moderate exercise and hand-stripping of their coat." },
+      { id: "Bernese Mountain Dog", country: "Switzerland", qualities: ["Gentle Giant", "Calm", "Strong", "Affectionate", "Tri-Colored", "Loyal"], price: 3, img: "https://petscare-assets-prod.s3.amazonaws.com/media/original_images/tmAkyLZdQJOaZy5NgH_iHA.webp", short: "A large, striking tri-colored dog originally bred for general farm work in the Swiss Alps.", details: "Bernese Mountain Dogs are gentle giants known for their calm demeanor. They are highly devoted to their families but do not tolerate heat well. Their thick coat requires regular brushing." },
+      { id: "Brittany Spaniel", country: "France", qualities: ["Active", "Eager to Please", "Birdy", "Agile", "Sporting", "Hunter"], price: 2, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Brittany_Spaniel_standing.jpg/1200px-Brittany_Spaniel_standing.jpg", short: "A medium-sized, leggy sporting dog known for its dense coat and high energy level.", details: "Brittanys are excellent bird dogs and enthusiastic companions. They are very active and require substantial daily exercise and purposeful activity to be happy and well-adjusted." },
+      { id: "Maltese", country: "Central Mediterranean Area", qualities: ["Glamorous", "Fearless", "Gentle", "Playful", "Toy Dog", "Social"], price: 2, img: "https://www.thekennelclub.org.uk/media/1647/maltese-standing.jpg?rmode=pad&width=1000&v=1d57817d8908af0", short: "A small toy dog covered in a long, silky white coat that drapes almost to the ground.", details: "Maltese dogs are lively and charming companions. Despite their delicate appearance, they are sturdy little dogs. Their coat requires daily brushing to prevent mats or needs to be clipped short." },
+      { id: "Great Dane", country: "Germany", qualities: ["Gentle Giant", "Devoted", "Elegant", "Patient", "Tall", "Loyal", "Calm"], price: 3, img: "https://s3.amazonaws.com/cdn-origin-etr.akc.org/wp-content/uploads/2017/11/07141952/Great-Dane-standing-in-profile-outdoors1.jpg", short: "One of the world's tallest dog breeds, known for its gentle, affectionate nature.", details: "Great Danes are often called 'Apollo of Dogs.' They are devoted family pets but have a relatively short lifespan. Their size demands significant space and feeding costs." },
+      { id: "Doberman Pinscher", country: "Germany", qualities: ["Intelligent", "Loyal", "Guard", "Elegant", "Protective"], price: 2, img: "https://www.carecredit.com/sites/cc/image/hero_doberman_pinscher.jpg", short: "An elegant, muscular guard dog, known for its sleek body and proud, aristocratic bearing.", details: "Doberman Pinschers are highly intelligent and trainable, excelling in protection and police work. They form strong bonds with their families and need plenty of mental stimulation and physical exercise." },
+      { id: "Jack Russell Terrier", country: "UK", qualities: ["Energetic", "Feisty", "Clever", "Determined", "Hunter", "Agile"], price: 1, img: "https://www.prodograw.com/wp-content/uploads/2023/04/Jack-Russell-adult-1.jpg", short: "A small, athletic terrier bred for hunting, known for its boundless energy and working drive.", details: "Jack Russell Terriers are little dogs with big personalities. They require extensive daily exercise and stimulation; otherwise, they can become destructive. They are expert escape artists and diggers." },
+      { id: "Boxer", country: "Germany", qualities: ["Playful", "Loyal", "Energetic", "Clown", "Social", "Family-Friendly"], price: 2, img: "https://www.rover.com/blog/wp-content/uploads/boxer-puppy-960x540.jpg", short: "A medium-sized, stocky, short-haired dog with a smooth, tight-fitting coat.", details: "Boxers are playful, friendly, and patient with children, often acting like overgrown puppies for years. They are intelligent but can be strong-willed, requiring consistent training." },
+      { id: "Dalmatian", country: "Croatia", qualities: ["Elegant", "Energetic", "Unique Coat", "Social", "Stamina", "Agile"], price: 2, img: "https://assets.orvis.com/is/image/orvisprd/AdobeStock_67705847?wid=1023&src=is($object$:7-3)&qlt=85&resMode=sharp2&op_usm=1.75,0.3,2,0", short: "Famous for its black or liver-colored spots, historically used as a carriage dog.", details: "Dalmatians are energetic and require substantial exercise. They thrive on companionship and are known for their strong bond with horses. They can be reserved with strangers." },
+      { id: "Golden Retriever", country: "Scotland", qualities: ["Loyal", "Family-Friendly", "Social", "Intelligent", "Water-Lover", "Companionable"], price: 2, img: "https://www.dailypaws.com/thmb/HWETulvKZw-YFIM91yPQSdQekLU=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/american-golden-retriever-77309495-2000-f20273809cad480c8488af884e2b872b.jpg", short: "A cheerful, trustworthy, and popular gun dog, known for its devotion and eagerness to please.", details: "Golden Retrievers are exceptionally friendly and excel as family pets. They are intelligent and easy to train but require frequent grooming and plenty of physical and mental activity." },
+      { id: "Cocker Spaniel", country: "England", qualities: ["Merry", "Affectionate", "Sporting", "Agile", "Lively", "Unique Coat"], price: 2, img: "https://petsure.com.au/wp-content/uploads/2021/11/Cocker_Spaniel.png", short: "A sturdy, medium-sized sporting dog, known for its soft coat and long, flowing ears.", details: "Cocker Spaniels are known for their 'merry' temperament and sweet disposition. They are great family dogs but need regular grooming to maintain their beautiful coat and ear health." },
+      { id: "French Bulldog", country: "France", qualities: ["Calm", "Companionable", "Low-Energy", "Charming", "Family-Friendly", "Unique Coat"], price: 3, img: "https://www.akc.org/wp-content/uploads/2017/11/French-Bulldog-standing-outdoors.jpg", short: "A small, muscular companion dog with a smooth coat and the distinctive 'bat ears.'", details: "French Bulldogs are charming, playful, and adaptable to city life due to their low exercise needs. They are sensitive to heat and cannot swim due to their body structure, requiring constant supervision near water." },
+      { id: "Chihuahua", country: "Mexico", qualities: ["Tiny", "Sassy", "Loyal", "Alert", "Lively", "Portable"], price: 2, img: "https://www.animalbehaviorcollege.com/wp-content/uploads/2015/05/chihuahua.jpg", short: "The smallest dog breed in the world, known for its large ears and apple-shaped head.", details: "Chihuahuas are fiercely loyal to their owners but can be wary of strangers and small children. They require little exercise but need protection from cold weather due to their size." },
+
+    ];
+    
+    // Combine for universal lookup
+    const ALL_BREEDS = [...UNCOMMON_BREEDS, ...COMMON_BREEDS];
+    const findBreed = (id) => ALL_BREEDS.find(b => b.id === id);
+
+
+   
+
+// -------------------------------------------------------------------
+// CODE BLOCK A: FACT DEFINITIONS (Paste this at the top of your script)
+// -------------------------------------------------------------------
+
+// FACTS FOR UNCOMMON/RARE BREEDS (Focus on unique, ancient, or specialized traits)
+const UNCOMMON_FACTS = [
+    {icon:'👑', title:'Sacred Status', text:'The **Xoloitzcuintli** (Mexican Hairless Dog) was considered sacred by the Aztecs, believed to guide the souls of the dead.'},
+    {icon:'🔍', title:'Truffle Detectives', text:'The **Lagotto Romagnolo** is the world’s only breed recognized specifically for searching for truffles.'},
+    {icon:'💨', title:'Incredible Speed', text:'The **Azawakh** is one of the fastest canines, capable of reaching speeds of up to 65 km/h over short distances.'},
+    {icon:'🦁', title:'The "One-Man Dog"', text:'The **Skye Terrier** is known for its intense, unwavering loyalty, often forming an exceptionally deep bond with just one family member.'},
+];
+
+// FACTS FOR COMMON/POPULAR BREEDS (Focus on popularity, common uses, or general traits)
+const COMMON_FACTS = [
+    {icon:'🥇', title:'Popularity King', text:'The **Labrador Retriever** has held the title of America\'s most popular dog breed for nearly three decades, prized for its family-friendly nature.'},
+    {icon:'🧠', title:'Top Intelligence', text:'The **Border Collie** is often cited as the most intelligent dog breed, mastering new commands in fewer than five repetitions.'},
+    {icon:'🛡️', title:'Loyal Worker', text:'The **German Shepherd** is one of the world\'s most successful and recognizable police and military dogs, valued for its loyalty and trainability.'},
+    {icon:'🛋️', title:'45-mph Couch Potato', text:'Despite being one of the fastest breeds, the **Greyhound** is surprisingly content to be a couch potato and is excellent for apartment living.'},
+];
+
+    const QUALITIES = [
+      'Loyal', 'Calm', 'Agile', 'Hunter', 'Guard', 'Social', 'Unique Coat', 'Intelligent',
+      'Protective', 'Reserved', 'Family-Friendly', 'Water-Lover', 'Speed', 'Elegant', 'Lively', 'Endurance',
+      'Sturdy', 'Vocal', 'Low-Energy', 'Feisty', 'Companionable', 'Toy Dog', 'Wiry', 'Watchdog', 'Gentle Giant',
+      'Strong', 'Tri-Colored', 'Active', 'Stamina', 'Charming', 'Merry', 'Affectionate'
+    ];
+    let activeQualities =[]; 
+    
+
+    // NEW PRICE DATA
+    const PRICE_RANGES = [
+      { key: 1, label: '$ (Low)' },
+      { key: 2, label: '$$ (Moderate)' },
+      { key: 3, label: '$$$ (High)' },
+      { key: 4, label: '$$$$ (Very High)' }
+    ];
+    let activePriceRange = null; // New state for price filter
+
+    // NEW: Global state for the current list
+    let currentBreedList = UNCOMMON_BREEDS;
+    let currentListName = 'Uncommon';
+
+    /**********************
+     * Render breeds grid
+     **********************/
+   // Ensure these are defined once at the top of your script:
+const breedsGrid = document.getElementById('breedsGrid');
+const breedsTitle = document.getElementById('breedsTitle');
+const sheltersContent = document.getElementById('sheltersContent'); 
+const priceFilterContainer = document.getElementById('priceFilterContainer'); 
+const qualityFilterContainer = document.getElementById('qualityFilterContainer'); 
+const factGrid = document.getElementById('factGrid');         // Fun Facts container
+const mapSection = document.getElementById('mapSection'); 
+const mapSectionWrapper = document.getElementById('mapSectionWrapper');
+const sideGridContainer = document.getElementById('sideGridContainer');    // Map container (or whatever your map container ID is)
+const quizSection = document.getElementById('quizSection'); 
+const quizStartCard = document.getElementById('quizStartCard');
+const breedInstructionHint = document.getElementById('breedInstructionHint');  // Quiz container (or whatever your quiz container ID is)
+
+    function renderBreeds(){
+      const list = currentBreedList;
+      let filteredList = list;
+
+      // 1. Filter by Quality (Multi-select)
+      if (activeQualities.length > 0) {
+        // Filter breeds that include ALL selected qualities
+        filteredList = filteredList.filter(b => 
+          b.qualities && activeQualities.every(q => b.qualities.includes(q))
+        );
+      }
+
+      // 2. Filter by Price (Max Price is inclusive)
+      if (activePriceRange) {
+        filteredList = filteredList.filter(b => b.price <= activePriceRange);
+      }
+
+      breedsTitle.innerText = `Featured ${currentListName} Breeds`;
+      breedsGrid.innerHTML = '';
+
+      if (filteredList.length === 0) {
+        let criteria = activeQuality ? `quality: <strong>${activeQuality}</strong>` : '';
+        criteria += (activeQuality && activePriceRange) ? ' and ' : '';
+        criteria += activePriceRange ? `max price: <strong>${PRICE_RANGES.find(r=>r.key===activePriceRange).label}</strong>` : '';
+
+        breedsGrid.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--muted); padding:30px 0;">No breeds found matching the ${criteria} in the ${currentListName} list. Try adjusting your filters.</p>`;
+        return;
+      }
+
+      filteredList.forEach(b => {
+        const card = document.createElement('article');
+        card.className = 'breedCard';
+        card.innerHTML = `
+          <img class="breedThumb" src="${b.img}" alt="${b.id}" loading="lazy">
+          <div class="breedBody">
+            <div class="breedTitle">
+              <h3>${b.id}</h3>
+              <div class="badge">${b.country}</div>
+            </div>
+            <div class="meta">${b.short}</div>
+            <p>${b.details}</p>
+            <div style="margin-top:auto; display:flex; gap:8px;">
+              <button class="btnPrimary" data-breed="${b.id}" style="background:linear-gradient(90deg,var(--accent),var(--accent-2))">Learn</button>
+              </div>
+          </div>
+        `;
+        breedsGrid.appendChild(card);
+      });
+    }
+
+ /**********************
+ * Main List Filter (Common/Uncommon/Shelters) - FINAL VERSION
+ ***********************/
+function renderMainFilter(){
+  const mainFilterContainer = document.getElementById('mainFilterContainer'); 
+  
+  if (!mainFilterContainer) return; 
+
+  mainFilterContainer.addEventListener('click', (e) => {
+    const clickedButton = e.target.closest('.qualityButton'); 
+    if (!clickedButton) return; 
+
+    const clickedList = clickedButton.dataset.list;
+
+    // Reset active class on all buttons and set active class on clicked button
+    mainFilterContainer.querySelectorAll('.qualityButton').forEach(btn => btn.classList.remove('active'));
+    clickedButton.classList.add('active');
+
+    // Handle Display Logic: SHOW/HIDE SECTIONS
+    if (clickedList === 'Shelters') {
+      // 1. HIDE EVERYTHING
+      if (priceFilterContainer) priceFilterContainer.style.display = 'none';
+      if (qualityFilterContainer) qualityFilterContainer.style.display = 'none';
+      if (breedsGrid) breedsGrid.style.display = 'none'; 
+      if (breedsTitle) breedsTitle.style.display = 'none';   
+      if (sideGridContainer) sideGridContainer.style.display = 'none'; 
+      if (mapSectionWrapper) mapSectionWrapper.style.display = 'none'; 
+      if (quizStartCard) quizStartCard.style.display = 'none';         
+      
+      if (breedInstructionHint) breedInstructionHint.style.display = 'none'; // <--- HIDES THE INSTRUCTION TEXT
+      
+      // 2. SHOW shelter content
+      if (sheltersContent) sheltersContent.style.display = 'block';
+      return; 
+    } else {
+      // 1. SHOW BREED-SPECIFIC SECTIONS
+      if (priceFilterContainer) priceFilterContainer.style.display = 'flex';    
+      if (qualityFilterContainer) qualityFilterContainer.style.display = 'flex'; 
+      if (breedsGrid) breedsGrid.style.display = 'grid'; 
+      if (breedsTitle) breedsTitle.style.display = 'block'; 
+      if (sideGridContainer) sideGridContainer.style.display = 'block'; 
+      if (mapSectionWrapper) mapSectionWrapper.style.display = 'block'; 
+      if (quizStartCard) quizStartCard.style.display = 'block';         
+      
+      if (breedInstructionHint) breedInstructionHint.style.display = 'block'; // <--- SHOWS THE INSTRUCTION TEXT
+      
+      // 2. HIDE shelter content
+      if (sheltersContent) sheltersContent.style.display = 'none';
+      
+      // Handle Breed List Switching
+      currentListName = clickedList;
+      currentBreedList = (currentListName === 'Uncommon') ? UNCOMMON_BREEDS : COMMON_BREEDS;
+      activeQualities = []; 
+      activePriceRange = null; 
+      
+      renderPriceFilters(); 
+      renderQualityFilters();
+      renderBreeds();
+    }
+  });
+}
+
+    /**********************
+     * Price Filter Logic
+     **********************/
+    
+    function renderPriceFilters() {
+      priceFilterContainer.innerHTML = '<label>Max Price:</label>'; // Reset content
+      PRICE_RANGES.forEach(range => {
+        const button = document.createElement('div');
+        button.className = 'qualityButton';
+        if (range.key === activePriceRange) {
+          button.classList.add('active');
+        }
+        button.innerText = range.label;
+        button.dataset.price = range.key;
+        button.addEventListener('click', (e) => {
+          const clickedPrice = parseInt(e.target.dataset.price, 10);
+          // Toggle logic: if the same price is clicked, deactivate it.
+          if (activePriceRange === clickedPrice) {
+            activePriceRange = null;
+          } else {
+            activePriceRange = clickedPrice;
+          }
+          // Rerender all buttons (to update active class)
+          priceFilterContainer.querySelectorAll('.qualityButton').forEach(btn => btn.classList.remove('active'));
+          if (activePriceRange) {
+            e.target.classList.add('active');
+          }
+          // Filter and render breeds
+          renderBreeds();
+        });
+        priceFilterContainer.appendChild(button);
+      });
+    }
+
+
+    /**********************
+ * Quality Filter Logic - MULTI-SELECT
+ ***********************/
+
+function renderQualityFilters(){
+  qualityFilterContainer.innerHTML = '<label>Filter by Quality:</label>'; // Reset content
+  QUALITIES.forEach(quality => {
+    const button = document.createElement('div');
+    button.className = 'qualityButton';
+
+    // CHECK: Check if the quality is in the activeQualities array
+    if(activeQualities.includes(quality)) {
+      button.classList.add('active');
+    }
+    
+    button.innerText = quality;
+    button.dataset.quality = quality;
+    button.addEventListener('click', (e) => {
+      const clickedQuality = e.target.dataset.quality;
+      const qualityIndex = activeQualities.indexOf(clickedQuality);
+
+      // LOGIC: Add or remove the quality from the array
+      if(qualityIndex > -1){
+        // Already active, so remove it
+        activeQualities.splice(qualityIndex, 1);
+        e.currentTarget.classList.remove('active');
+      } else {
+        // Not active, so add it
+        activeQualities.push(clickedQuality);
+        e.currentTarget.classList.add('active');
+      }
+
+      // Filter and render breeds
+      renderBreeds();
+    });
+    qualityFilterContainer.appendChild(button);
+  });
+}
+
+    /**********************
+     * Render fun facts
+     **********************/
+    
+// Combine the two new fact lists for the general display grid
+// -------------------------------------------------------------------
+const ALL_FACTS_FOR_DISPLAY = [...UNCOMMON_FACTS, ...COMMON_FACTS];
+
+// Now iterate over the combined list to populate the grid
+ALL_FACTS_FOR_DISPLAY.forEach(f=>{
+    const el = document.createElement('div');
+    el.className = 'fact';
+    el.innerHTML = `
+      <div class="factIcon">${f.icon}</div>
+      <div><strong>${f.title}</strong>${f.text}</div>
+    `;
+    factGrid.appendChild(el);
+});
+
+    /**********************
+     * Map markers & tooltip
+     **********************/
+    const markers = document.querySelectorAll('.marker');
+    const tooltip = document.getElementById('mapTooltip');
+    let markersVisible = true;
+
+    markers.forEach(m => {
+      m.addEventListener('mouseenter', (e) => {
+        // Use UNCOMMON_BREEDS for map tooltip info
+        const breed = e.currentTarget.dataset.breed;
+        const info = UNCOMMON_BREEDS.find(b=>b.id===breed);
+        tooltip.style.display = 'block';
+        tooltip.style.left = e.currentTarget.style.left;
+        tooltip.style.top = `calc(${e.currentTarget.style.top} - 8%)`;
+        tooltip.innerHTML = `<strong>${info?.id || breed}</strong><div style="font-size:13px;color:${getComputedStyle(document.documentElement).getPropertyValue('--muted')}">${info?.short || ''}</div>`;
+      });
+
+      m.addEventListener('mouseleave', () => tooltip.style.display = 'none');
+
+      // click scroll to the breed card
+      m.addEventListener('click', () => {
+        // Ensure we are viewing Uncommon Breeds before trying to scroll to the card
+        if (currentListName !== 'Uncommon') {
+          currentListName = 'Uncommon';
+          currentBreedList = UNCOMMON_BREEDS;
+          activeQuality = null;
+          activePriceRange = null; // Reset price filter
+          renderMainFilter();
+          renderPriceFilters(); // Render price filters
+          renderQualityFilters();
+          renderBreeds();
+        }
+        const b = Array.from(document.querySelectorAll('.breedCard')).find(card => card.innerText.includes(m.dataset.breed));
+        if(b) b.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+    });
+
+    document.getElementById('toggleMarkers').addEventListener('click', () => {
+      markersVisible = !markersVisible;
+      markers.forEach(m => m.style.display = markersVisible ? 'inline-block' : 'none');
+    });
+
+    /**********************
+     * QUIZ: personality -> breed mapping (Modal Logic)
+     **********************/
+    const QUIZ = {
+      questions: [
+        {
+          q: 'What matters most when you choose a pet?',
+          a: [
+            {txt:'Connection & calm presence', map:'Xoloitzcuintli'},
+            {txt:'Athletic partner for sports', map:'Mudi'},
+            {txt:'Unique look and history', map:'Thai Ridgeback'},
+            {txt:'A friendly, social companion', map:'Otterhound'}
+          ]
+        },
+        {
+          q: 'How active are you daily?',
+          a: [
+            {txt:'Low — couch & calm', map:'Xoloitzcuintli'},
+            {txt:'Moderate — walks & play', map:'Otterhound'},
+            {txt:'High — runs, sports', map:'Mudi'},
+            {txt:'Occasional bursts — unique moments', map:'Azawakh'}
+          ]
+        },
+        {
+          q: 'Your ideal weekend plan?',
+          a: [
+            {txt:'Chill at home with family', map:'Xoloitzcuintli'},
+            {txt:'Go hiking or a trail run', map:'Azawakh'},
+            {txt:'Visit a dog sport event or train', map:'Mudi'},
+            {txt:'Explore cultural/historical sites', map:'Thai Ridgeback'}
+          ]
+        },
+        {
+          q: 'How do you handle strangers?',
+          a: [
+            {txt:'Reserved but loyal to close ones', map:'Thai Ridgeback'},
+            {txt:'Open and friendly to most', map:'Otterhound'},
+            {txt:'Independent, selective', map:'Azawakh'},
+            {txt:'Calm and accepting', map:'Xoloitzcuintli'}
+          ]
+        },
+        {
+          q: 'What’s your perfect home?',
+          a: [
+            {txt:'Quiet indoor space', map:'Xoloitzcuintli'},
+            {txt:'Active house with yard', map:'Mudi'},
+            {txt:'Secure, fenced property with space', map:'Azawakh'},
+            {txt:'Rural/wild environment sometimes', map:'Otterhound'}
+          ]
+        },
+        // NEW QUESTION FOR PRICE FILTERING
+        {
+          q: 'What is your approximate budget for initial purchase and long-term care?',
+          a: [
+            {txt:'I prefer low-cost options (Budget is important)', mapPrice: 1},
+            {txt:'Moderate cost is fine (Average purebred cost)', mapPrice: 2},
+            {txt:'High-end is acceptable (Specialized or rare breed cost)', mapPrice: 3},
+            {txt:'Cost is not an object (Very rare/expensive breeds)', mapPrice: 4}
+          ]
+        }
+      ]
+    };
+
+    // quiz state
+    let answers = [];
+    let curQ = 0;
+
+    // Modal elements
+    const quizModal = document.getElementById('quizModal');
+    const startQuizBtn = document.getElementById('startQuizBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const quizInner = document.getElementById('quizInner');
+    const qNum = document.getElementById('qNum');
+    const qTotal = document.getElementById('qTotal');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const quizResultArea = document.getElementById('quizResultArea');
+
+    qTotal.innerText = QUIZ.questions.length;
+
+    // Modal open/close
+    startQuizBtn.addEventListener('click', () => {
+      quizModal.style.display = 'flex';
+      // Reset quiz state and render first question when opening
+      answers = [];
+      curQ = 0;
+      quizResultArea.innerHTML = '';
+      document.querySelector('.quizFooter').style.display = 'flex';
+      document.getElementById('quizProgress').style.display = 'block';
+      renderQuestion(curQ);
+    });
+    closeModalBtn.addEventListener('click', () => {
+      quizModal.style.display = 'none';
+    });
+    quizModal.addEventListener('click', (e) => {
+      if(e.target === quizModal) quizModal.style.display = 'none';
+    });
+
+    function renderQuestion(idx){
+      const Q = QUIZ.questions[idx];
+      qNum.innerText = idx + 1;
+      quizInner.innerHTML = `
+        <div>
+          <div class="quizQ">${Q.q}</div>
+          <div class="answers">
+            ${Q.a.map((opt,i)=>`<button class="answerBtn" data-index="${i}">${opt.txt}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      // Check if there's an existing answer and highlight it
+      if (typeof answers[idx] !== 'undefined') {
+        const selectedIndex = answers[idx];
+        quizInner.querySelector(`.answerBtn[data-index="${selectedIndex}"]`).style.outline = '3px solid rgba(44,103,255,0.16)';
+      }
+
+      // attach events
+      quizInner.querySelectorAll('.answerBtn').forEach(btn=>{
+        btn.addEventListener('click', (e) => {
+          const choice = parseInt(e.currentTarget.dataset.index,10);
+          answers[curQ] = choice;
+
+          // visual feedback
+          quizInner.querySelectorAll('.answerBtn').forEach(b=>b.style.outline='none');
+          e.currentTarget.style.outline='3px solid rgba(44,103,255,0.16)';
+
+          // auto-next for nicer UX
+          setTimeout(()=>{
+            nextQuestion();
+          }, 300);
+        });
+      });
+
+      // prev/next display
+      prevBtn.style.display = (idx>0) ? 'inline-block' : 'none';
+      nextBtn.innerText = (idx < QUIZ.questions.length-1) ? 'Next' : 'Finish';
+    }
+
+    function computeQuizResult(){
+    let scores = {}; // breedId -> count
+    let priceRange = 0; 
+
+    answers.forEach((ansIndex, qIndex) => {
+        const answer = QUIZ.questions[qIndex].a[ansIndex];
+        if (answer.map) {
+            // Original Quality/Trait mapping
+            const breedId = answer.map;
+            scores[breedId] = (scores[breedId] || 0) + 1;
+        } else if (answer.mapPrice) {
+            // New Price mapping
+            priceRange = answer.mapPrice; 
+        }
+    });
+
+    // Get all possible matches, sorted by score (highest match count first)
+    let possibleMatches = Object.entries(scores)
+        .sort(([, a], [, b]) => b - a)
+        .map(([id]) => findBreed(id));
+
+    // Filter out breeds that exceed the user's max preferred price range
+    possibleMatches = possibleMatches
+        .filter(b => UNCOMMON_BREEDS.map(ub => ub.id).includes(b.id)) 
+        .filter(b => b.price <= priceRange); 
+
+    // The final userMatch is the highest-scoring one within the price range.
+    const fallbackBreed = UNCOMMON_BREEDS.find(b => b.price === Math.min(...UNCOMMON_BREEDS.map(b => b.price))) || UNCOMMON_BREEDS[Math.floor(Math.random() * UNCOMMON_BREEDS.length)];
+    
+    const userMatch = possibleMatches[0] || fallbackBreed;
+
+
+    // Agent's pick for demonstration 
+    const agentMatch = findBreed('Bergamasco Shepherd') || UNCOMMON_BREEDS[0]; 
+
+
+    // FIX: Pass the computed matches to the display function.
+    showResults(userMatch, agentMatch);
+}
+
+   function showResults(userMatch, agentMatch) {
+    
+    // -------------------------------------------------------------------
+    // 1. FACT SELECTION LOGIC (Non-random, fixed fact based on breed type)
+    // -------------------------------------------------------------------
+    let factList = UNCOMMON_FACTS; // Start with the uncommon list
+
+    if (agentMatch.type === 'common') {
+        factList = COMMON_FACTS; // Switch to the COMMON list if the breed type is 'common'
+    }
+
+    // FIX: Pick the FIRST fact [0] from the chosen list (This ensures non-random facts)
+    const agentMatchFact = factList[0];
+    
+    // -------------------------------------------------------------------
+    // 2. HTML GENERATION (The code that was misplaced in the previous step)
+    // -------------------------------------------------------------------
+    const userResultHTML = `
+        <h3 style="margin:20px 0 10px 0; color:var(--accent);">🎉 Your Perfect Match!</h3>
+        <div class="resultCard" role="status">
+          <img src="${userMatch.img}" alt="${userMatch.id}">
+          <div>
+            <h4 style="margin:0 0 6px 0">${userMatch.id}</h4>
+            <div class="desc">${userMatch.short} <div style="margin-top:8px;color:var(--muted);font-size:13px">${userMatch.details}</div></div>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <button class="btnPrimary" onclick="document.getElementById('closeModalBtn').click(); window.scrollTo({top:0,behavior:'smooth'})">Explore Breeds</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+    const agentResultHTML = `
+        <h3 style="margin:20px 0 10px 0; color:#06b6d4;">🤖 Agent's Insight</h3>
+        <div class="resultCard" style="background:linear-gradient(180deg,#e6f3ff,#cde0ff); border-color:#aacdff; box-shadow:0 8px 24px rgba(44,103,255,0.12);">
+          <img src="${agentMatch.img}" alt="${agentMatch.id}">
+          <div>
+            <h4 style="margin:0 0 6px 0; color:var(--accent);">I match you with the ${agentMatch.id}</h4>
+            
+            <div class="desc" style="color:#111827;">(${agentMatchFact.text}).</div> 
+            
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">${agentMatch.details}</div>
+          </div>
+        </div>
+      `;
+
+    // -------------------------------------------------------------------
+    // 3. DISPLAY THE RESULTS (Code to update the screen)
+    // -------------------------------------------------------------------
+    quizInner.innerHTML = ''; // Clear questions
+    document.querySelector('.quizFooter').style.display = 'none';
+    document.getElementById('quizProgress').style.display = 'none';
+
+    quizResultArea.innerHTML = userResultHTML + agentResultHTML;
+
+    // scroll to top of modal for result
+    document.querySelector('.modalContent').scrollTop = 0;
+}
+    /**********************
+     * Extra: when clicking Learn - show quick modal (simple)
+     **********************/
+    document.addEventListener('click', (e) => {
+      const learn = e.target.closest('[data-breed]');
+      if(learn){
+        const id = learn.dataset.breed;
+        // Search both lists
+        const info = findBreed(id);
+        if(!info) return;
+        // simple modal using window.prompt (lightweight)
+        alert(`${info.id} — ${info.country}\n\n${info.short}\n\n(${info.details})`);
+      }
+    });
+
+    // Initial renders
+    renderPriceFilters();
+    renderQualityFilters();
+    renderMainFilter();
+    renderBreeds();
+  </script>
+</body>
+</html>
